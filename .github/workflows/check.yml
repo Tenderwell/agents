@@ -1,0 +1,22 @@
+name: Check Tenderwell plugin
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/sync_instructions.py --check
+      - run: python3 -B -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --global @anthropic-ai/claude-code@2.1.311
+      - run: claude plugin validate .claude-plugin/marketplace.json
+      - run: claude plugin validate tenderwell-agent

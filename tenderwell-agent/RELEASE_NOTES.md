@@ -8,6 +8,8 @@
 
 ### Changed
 
+- The shared skill now checks MCP input and output schemas when moving from search results to record details, reuses results to conserve quota and distinguishes restricted fields from ordinary missing values. Standalone Gemini instructions are generated from the same skill.
+- Moved the standalone `GEMINI.md` into `clients/`, generated from the skill. Removed the standalone `CLAUDE.md`, because Claude Code users get the same instructions from the plugin's skill. Removed `configs/claude-code.mcp.json`; use the plugin or `claude mcp add` instead.
 - Renamed the plugin and its folder from `tenderwell-mcp` to `tenderwell-agent`, because the plugin bundles the Tenderwell skill as well as the MCP connector. The MCP server keeps the name `tenderwell`, and the skill keeps the name `tenderwell-mcp`. Codex users who installed `tenderwell-mcp` should uninstall it and install `tenderwell-agent` from the `tenderwell` marketplace.
 - The `tenderwell` server in `.mcp.json` now sets `"type": "http"`, which Claude Code requires for remote servers. Codex accepts the field.
 

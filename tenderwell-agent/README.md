@@ -80,12 +80,11 @@ Agents should relay `notice`, `usage`, and error messages to the user rather tha
 tenderwell-agent/
   .codex-plugin/plugin.json          Codex plugin metadata
   .claude-plugin/plugin.json         Claude Code plugin metadata
+  .claude-plugin/icon.png            Plugin icon (Tenderwell mark, 1024×1024)
   .mcp.json                          MCP server configuration shared by the Codex and Claude Code plugins (OAuth sign-in declared for Codex)
   skills/tenderwell-mcp/SKILL.md     Skill instructions for the Codex and Claude Code plugins
-  CLAUDE.md                          Claude / Claude Code instructions
-  GEMINI.md                          Gemini CLI instructions
+  clients/GEMINI.md                  Standalone Gemini CLI instructions (generated from the skill)
   RELEASE_NOTES.md                   Package release notes
-  configs/claude-code.mcp.json       Claude Code MCP configuration template
   configs/claude-connector.md        Claude connector notes
   configs/gemini.settings.json       Gemini CLI settings template
 ```
@@ -238,17 +237,23 @@ gemini mcp add --transport http tenderwell https://tenderwell.com/mcp
 
 Alternatively, merge `configs/gemini.settings.json` into `~/.gemini/settings.json` (all projects) or `.gemini/settings.json` (one project). Start Gemini CLI, run `/mcp auth tenderwell`, then sign in to Tenderwell and approve access in your browser.
 
-Place `GEMINI.md` in the Gemini CLI project where the Tenderwell instructions should apply.
+Copy `clients/GEMINI.md` as `GEMINI.md` into the Gemini CLI project where the Tenderwell instructions should apply.
 
 ## Agent Instructions
 
-Runtime-specific instruction files should stay aligned:
+Edit [the Tenderwell skill](skills/tenderwell-mcp/SKILL.md) to change agent behavior. The Codex and Claude Code plugins load the skill directly. The generator copies its description and body into the standalone `clients/GEMINI.md` for Gemini CLI, which has no plugin. It lives outside the plugin root because Claude Code plugins do not load instruction files from there. Keep the skill name and description on single lines in the frontmatter.
 
-- `skills/tenderwell-mcp/SKILL.md`
-- `CLAUDE.md`
-- `GEMINI.md`
+From the repository root, regenerate the file and run the offline checks.
 
-These files define when to use Tenderwell MCP, how to handle anonymized data and plan or usage limits, how to paginate, when to search before reading by ID, and which operations are unsupported.
+```bash
+python3 scripts/sync_instructions.py
+python3 scripts/sync_instructions.py --check
+python3 -B -m unittest discover -s tests -v
+```
+
+Commit the generated file with the skill. The tests check both marketplaces, server configuration and the skill's example read arguments against the expected ID types. When the MCP contract changes, review the examples and tests against the new schemas.
+
+CI also validates the Claude marketplace and plugin with `claude plugin validate`. It does not sign in or spend search or read quota.
 
 ## Notes
 

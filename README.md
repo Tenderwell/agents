@@ -15,8 +15,8 @@ Supported targets:
 - Codex: marketplace plugin with MCP config and a Tenderwell skill, or a direct MCP connection.
 - ChatGPT: custom remote MCP connection through Plugins; setup instructions are in the package README.
 - Claude Code: marketplace plugin with MCP config and the Tenderwell skill (`/plugin marketplace add Tenderwell/agents`), or a direct MCP connection.
-- Claude app: custom connector; `CLAUDE.md` instructions.
-- Gemini CLI: MCP config and `GEMINI.md` instructions.
+- Claude app: custom connector.
+- Gemini CLI: MCP config and standalone instructions in `tenderwell-agent/clients/GEMINI.md`.
 
 Default MCP endpoint:
 
