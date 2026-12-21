@@ -1,5 +1,12 @@
 # Release Notes
 
+## 0.3.0
+
+### Changed
+
+- The Codex plugin's `.mcp.json` now declares OAuth for the `tenderwell` server (`extensions["com.openai"].auth`): type `oauth` with dynamic client registration, using the Tenderwell authorization, token and registration endpoints and `https://tenderwell.com/mcp` as the resource. These URLs must match the server's discovery metadata (`/.well-known/oauth-authorization-server`) and be updated together with any backend change.
+- The plugin listing now fills `interface.capabilities` in `plugin.json`: Search tenders, Read tenders, Search organizations and Read organizations.
+
 ## 0.2.0
 
 ### Added

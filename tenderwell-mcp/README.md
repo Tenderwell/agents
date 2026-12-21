@@ -25,7 +25,7 @@ The Tenderwell MCP endpoint requires sign-in. Calls without a valid token return
 2. The user signs in or registers, then approves the connection.
 3. The browser returns to the client, which stores the access token and sends it with every request. CLI clients (Claude Code, Gemini CLI, Codex CLI) keep the token on your device; ChatGPT and the Claude apps connect from their providers' cloud services, which hold the token.
 
-No API key needs to be copied. The flow uses OAuth 2.1 with PKCE and dynamic client registration, so the MCP configuration only needs the endpoint URL.
+No API key needs to be copied. The flow uses OAuth 2.1 with PKCE and dynamic client registration, so a configuration you add yourself (a direct MCP connection) only needs the endpoint URL. The packaged Codex plugin also declares the OAuth endpoints in `.mcp.json`, because the Codex plugin format requires them.
 
 Start the sign-in from the client:
 
@@ -36,12 +36,12 @@ Start the sign-in from the client:
 | Gemini CLI | Run `/mcp auth tenderwell`. |
 | Codex CLI, direct MCP connection | Run `codex mcp login tenderwell`. |
 | Codex app, direct MCP connection | Save and restart, then select Authenticate for the server when required. |
-| Codex marketplace plugin | Follow the installed plugin’s connection and sign-in prompts. |
+| Codex marketplace plugin | Follow the installed plugin’s connection and sign-in prompts. If none appear in Codex CLI, run `/mcp login tenderwell`. |
 | ChatGPT | Install the custom plugin and connect it when prompted, then sign in to Tenderwell and approve access. |
 
 The access token does not expire. If it is revoked, the next request returns `401` and the client prompts for sign-in again.
 
-Tools cannot be called manually with `curl` unless the request carries an `Authorization: Bearer` token obtained through this flow.
+Tools cannot be called manually with `curl` unless the request carries an `Authorization: Bearer` token obtained through this flow. When calling over HTTP, initialize once, keep the returned `Mcp-Session-Id`, then call the requested tool with `Accept: application/json, text/event-stream`.
 
 ## Tools
 
@@ -78,7 +78,7 @@ Agents should relay `notice`, `usage`, and error messages to the user rather tha
 .agents/plugins/marketplace.json      Codex marketplace manifest
 tenderwell-mcp/
   .codex-plugin/plugin.json          Codex plugin metadata
-  .mcp.json                          Codex MCP server configuration
+  .mcp.json                          Codex MCP server configuration (OAuth sign-in declared)
   skills/tenderwell-mcp/SKILL.md     Codex skill instructions
   CLAUDE.md                          Claude / Claude Code instructions
   GEMINI.md                          Gemini CLI instructions
@@ -88,7 +88,7 @@ tenderwell-mcp/
   configs/gemini.settings.json       Gemini CLI settings template
 ```
 
-Normal operation should use the direct MCP flow instead: initialize once, keep the returned `Mcp-Session-Id`, then call the requested tool with `Accept: application/json, text/event-stream`.
+The OAuth URLs in `.mcp.json` must match the server's discovery metadata at `https://tenderwell.com/.well-known/oauth-authorization-server`. Update them, and release a new plugin version, whenever the backend changes these endpoints.
 
 ## Choose your setup
 
@@ -140,7 +140,7 @@ Inside Codex, open the plugin browser:
 /plugins
 ```
 
-Choose the `tenderwell` marketplace, select `tenderwell-mcp` and install it. Follow any connection and Tenderwell sign-in prompts and approve access. Start a new Codex session after installation so its bundled skill and tools become available.
+Choose the `tenderwell` marketplace, select `tenderwell-mcp` and install it. If the Tenderwell sign-in page doesn’t open automatically, run `/mcp login tenderwell` inside Codex CLI. Sign in and approve access, then start a new Codex session so the bundled skill and tools become available.
 
 This installs both the MCP connection and the Tenderwell usage instructions from `skills/tenderwell-mcp/SKILL.md`. The plugin browser avoids relying on a version-specific `codex plugin add` command.
 
