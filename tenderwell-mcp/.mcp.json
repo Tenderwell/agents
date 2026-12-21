@@ -1,6 +1,7 @@
 {
   "mcpServers": {
     "tenderwell": {
+      "type": "http",
       "url": "https://tenderwell.com/mcp",
       "extensions": {
         "com.openai": {

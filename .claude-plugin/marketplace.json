@@ -1,0 +1,15 @@
+{
+  "name": "tenderwell",
+  "owner": {
+    "name": "Tenderwell"
+  },
+  "description": "Tenderwell plugins for Claude Code.",
+  "plugins": [
+    {
+      "name": "tenderwell-mcp",
+      "source": "./tenderwell-mcp",
+      "description": "Search and read global tenders and organizations with Tenderwell procurement intelligence across 180+ countries.",
+      "version": "0.3.0"
+    }
+  ]
+}

@@ -2,7 +2,13 @@
 
 ## 0.3.0
 
+### Added
+
+- Claude Code plugin marketplace: `.claude-plugin/marketplace.json` at the repository root (marketplace `tenderwell`) and `tenderwell-mcp/.claude-plugin/plugin.json`. Install with `/plugin marketplace add Tenderwell/agents` and `/plugin install tenderwell-mcp@tenderwell`. The plugin reuses `.mcp.json` and the Tenderwell skill.
+
 ### Changed
+
+- The `tenderwell` server in `.mcp.json` now sets `"type": "http"`, which Claude Code requires for remote servers. Codex accepts the field.
 
 - The Codex plugin's `.mcp.json` now declares OAuth for the `tenderwell` server (`extensions["com.openai"].auth`): type `oauth` with dynamic client registration, using the Tenderwell authorization, token and registration endpoints and `https://tenderwell.com/mcp` as the resource. These URLs must match the server's discovery metadata (`/.well-known/oauth-authorization-server`) and be updated together with any backend change.
 - The plugin listing now fills `interface.capabilities` in `plugin.json`: Search tenders, Read tenders, Search organizations and Read organizations.
