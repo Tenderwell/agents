@@ -32,7 +32,7 @@ Start the sign-in from the client:
 | Client | How to sign in |
 | --- | --- |
 | Claude app | Select Connect on the Tenderwell connector, then sign in to Tenderwell and approve access. |
-| Claude Code | Run `/mcp`, select `tenderwell` (`plugin:tenderwell-mcp:tenderwell` when installed as a plugin), and choose Authenticate. Newer versions also support `claude mcp login tenderwell`. |
+| Claude Code | Run `/mcp`, select `tenderwell` (`plugin:tenderwell-agent:tenderwell` when installed as a plugin), and choose Authenticate. Newer versions also support `claude mcp login tenderwell`. |
 | Gemini CLI | Run `/mcp auth tenderwell`. |
 | Codex CLI, direct MCP connection | Run `codex mcp login tenderwell`. |
 | Codex app, direct MCP connection | Save and restart, then select Authenticate for the server when required. |
@@ -77,7 +77,7 @@ Agents should relay `notice`, `usage`, and error messages to the user rather tha
 ```text
 .agents/plugins/marketplace.json      Codex marketplace manifest
 .claude-plugin/marketplace.json       Claude Code marketplace manifest
-tenderwell-mcp/
+tenderwell-agent/
   .codex-plugin/plugin.json          Codex plugin metadata
   .claude-plugin/plugin.json         Claude Code plugin metadata
   .mcp.json                          MCP server configuration shared by the Codex and Claude Code plugins (OAuth sign-in declared for Codex)
@@ -97,7 +97,7 @@ The OAuth URLs in `.mcp.json` must match the server's discovery metadata at `htt
 - **App users:** follow the Codex app or ChatGPT steps below. No terminal or API key is needed for these direct MCP connections.
 - **Developers:** install the Codex marketplace plugin to get both the tools and the packaged Tenderwell skill. A direct MCP connection is also available when you only need the tools.
 
-The marketplace is named `tenderwell`; the plugin is named `tenderwell-mcp`; its bundled MCP server is named `tenderwell`. Choose either the Codex plugin or a direct MCP connection in the same client to avoid duplicate tools.
+The marketplace is named `tenderwell`; the plugin is named `tenderwell-agent`; its bundled MCP server is named `tenderwell`. Choose either the Codex plugin or a direct MCP connection in the same client to avoid duplicate tools.
 
 A repository marketplace is separate from the public ChatGPT/Codex plugin directory. This repository does not establish a public directory listing or a one-click install link. Local Codex configuration is not imported by ChatGPT on the web; use the ChatGPT steps below for a custom connection. Account and workspace policies may limit which plugins or custom MCP servers a user can add.
 
@@ -142,7 +142,7 @@ Inside Codex, open the plugin browser:
 /plugins
 ```
 
-Choose the `tenderwell` marketplace, select `tenderwell-mcp` and install it. If the Tenderwell sign-in page doesn’t open automatically, run `/mcp login tenderwell` inside Codex CLI. Sign in and approve access, then start a new Codex session so the bundled skill and tools become available.
+Choose the `tenderwell` marketplace, select `tenderwell-agent` and install it. If the Tenderwell sign-in page doesn’t open automatically, run `/mcp login tenderwell` inside Codex CLI. Sign in and approve access, then start a new Codex session so the bundled skill and tools become available.
 
 This installs both the MCP connection and the Tenderwell usage instructions from `skills/tenderwell-mcp/SKILL.md`. The plugin browser avoids relying on a version-specific `codex plugin add` command.
 
@@ -204,17 +204,17 @@ Inside Claude Code, add the repository as a plugin marketplace and install the p
 
 ```text
 /plugin marketplace add Tenderwell/agents
-/plugin install tenderwell-mcp@tenderwell
+/plugin install tenderwell-agent@tenderwell
 ```
 
 From a terminal, the same steps are:
 
 ```bash
 claude plugin marketplace add Tenderwell/agents
-claude plugin install tenderwell-mcp@tenderwell
+claude plugin install tenderwell-agent@tenderwell
 ```
 
-The plugin installs the `tenderwell` MCP server and the Tenderwell skill from `skills/tenderwell-mcp/SKILL.md`. Restart Claude Code, run `/mcp`, select `plugin:tenderwell-mcp:tenderwell` and choose **Authenticate**. Sign in to Tenderwell and approve access in your browser.
+The plugin installs the `tenderwell` MCP server and the Tenderwell skill from `skills/tenderwell-mcp/SKILL.md`. Restart Claude Code, run `/mcp`, select `plugin:tenderwell-agent:tenderwell` and choose **Authenticate**. Sign in to Tenderwell and approve access in your browser.
 
 To pick up new versions, run `/plugin marketplace update tenderwell`. Use either the plugin or the direct MCP connection below, not both, to avoid duplicate tools.
 

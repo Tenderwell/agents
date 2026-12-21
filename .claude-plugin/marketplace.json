@@ -6,8 +6,8 @@
   "description": "Tenderwell plugins for Claude Code.",
   "plugins": [
     {
-      "name": "tenderwell-mcp",
-      "source": "./tenderwell-mcp",
+      "name": "tenderwell-agent",
+      "source": "./tenderwell-agent",
       "description": "Search and read global tenders and organizations with Tenderwell procurement intelligence across 180+ countries.",
       "version": "0.3.0"
     }

@@ -4,10 +4,11 @@
 
 ### Added
 
-- Claude Code plugin marketplace: `.claude-plugin/marketplace.json` at the repository root (marketplace `tenderwell`) and `tenderwell-mcp/.claude-plugin/plugin.json`. Install with `/plugin marketplace add Tenderwell/agents` and `/plugin install tenderwell-mcp@tenderwell`. The plugin reuses `.mcp.json` and the Tenderwell skill.
+- Claude Code plugin marketplace: `.claude-plugin/marketplace.json` at the repository root (marketplace `tenderwell`) and `tenderwell-agent/.claude-plugin/plugin.json`. Install with `/plugin marketplace add Tenderwell/agents` and `/plugin install tenderwell-agent@tenderwell`. The plugin reuses `.mcp.json` and the Tenderwell skill.
 
 ### Changed
 
+- Renamed the plugin and its folder from `tenderwell-mcp` to `tenderwell-agent`, because the plugin bundles the Tenderwell skill as well as the MCP connector. The MCP server keeps the name `tenderwell`, and the skill keeps the name `tenderwell-mcp`. Codex users who installed `tenderwell-mcp` should uninstall it and install `tenderwell-agent` from the `tenderwell` marketplace.
 - The `tenderwell` server in `.mcp.json` now sets `"type": "http"`, which Claude Code requires for remote servers. Codex accepts the field.
 
 - The Codex plugin's `.mcp.json` now declares OAuth for the `tenderwell` server (`extensions["com.openai"].auth`): type `oauth` with dynamic client registration, using the Tenderwell authorization, token and registration endpoints and `https://tenderwell.com/mcp` as the resource. These URLs must match the server's discovery metadata (`/.well-known/oauth-authorization-server`) and be updated together with any backend change.

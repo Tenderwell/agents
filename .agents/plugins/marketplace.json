@@ -5,10 +5,10 @@
   },
   "plugins": [
     {
-      "name": "tenderwell-mcp",
+      "name": "tenderwell-agent",
       "source": {
         "source": "local",
-        "path": "./tenderwell-mcp"
+        "path": "./tenderwell-agent"
       },
       "policy": {
         "installation": "AVAILABLE",

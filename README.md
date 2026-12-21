@@ -6,7 +6,7 @@ Each top-level directory contains one integration package with the files needed 
 
 ## Packages
 
-### `tenderwell-mcp`
+### `tenderwell-agent`
 
 Tenderwell MCP integration for searching and reading tenders and organizations.
 
@@ -24,4 +24,4 @@ Default MCP endpoint:
 https://tenderwell.com/mcp
 ```
 
-See [`tenderwell-mcp/README.md`](tenderwell-mcp/README.md) for installation and runtime-specific setup.
+See [`tenderwell-agent/README.md`](tenderwell-agent/README.md) for installation and runtime-specific setup.
