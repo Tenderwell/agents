@@ -12,7 +12,7 @@ This package provides configuration and instruction files for:
 
 - Codex (marketplace plugin or direct MCP connection)
 - ChatGPT (custom remote MCP connection through Plugins)
-- Claude and Claude Code
+- Claude and Claude Code (plugin marketplace or direct MCP connection)
 - Gemini CLI
 
 Access requires a Tenderwell account, which is free to create. The MCP is coupled to the signed-in user's active Tenderwell plan: the plan decides which data is returned in full, which search options are allowed, and how many searches and reads are allowed per day. See [Plans and usage limits](#plans-and-usage-limits). For fuller details or higher limits, see [Tenderwell plans](https://tenderwell.com/plans).
@@ -25,23 +25,23 @@ The Tenderwell MCP endpoint requires sign-in. Calls without a valid token return
 2. The user signs in or registers, then approves the connection.
 3. The browser returns to the client, which stores the access token and sends it with every request. CLI clients (Claude Code, Gemini CLI, Codex CLI) keep the token on your device; ChatGPT and the Claude apps connect from their providers' cloud services, which hold the token.
 
-No API key needs to be copied. The flow uses OAuth 2.1 with PKCE and dynamic client registration, so the MCP configuration only needs the endpoint URL.
+No API key needs to be copied. The flow uses OAuth 2.1 with PKCE and dynamic client registration, so a configuration you add yourself (a direct MCP connection) only needs the endpoint URL. The packaged Codex plugin also declares the OAuth endpoints in `.mcp.json`, because the Codex plugin format requires them.
 
 Start the sign-in from the client:
 
 | Client | How to sign in |
 | --- | --- |
 | Claude app | Select Connect on the Tenderwell connector, then sign in to Tenderwell and approve access. |
-| Claude Code | Run `/mcp`, select `tenderwell`, and choose Authenticate. Newer versions also support `claude mcp login tenderwell`. |
+| Claude Code | Run `/mcp`, select `tenderwell` (`plugin:tenderwell-agent:tenderwell` when installed as a plugin), and choose Authenticate. Newer versions also support `claude mcp login tenderwell`. |
 | Gemini CLI | Run `/mcp auth tenderwell`. |
 | Codex CLI, direct MCP connection | Run `codex mcp login tenderwell`. |
 | Codex app, direct MCP connection | Save and restart, then select Authenticate for the server when required. |
-| Codex marketplace plugin | Follow the installed plugin’s connection and sign-in prompts. |
+| Codex marketplace plugin | Follow the installed plugin’s connection and sign-in prompts. If none appear in Codex CLI, run `/mcp login tenderwell`. |
 | ChatGPT | Install the custom plugin and connect it when prompted, then sign in to Tenderwell and approve access. |
 
 The access token does not expire. If it is revoked, the next request returns `401` and the client prompts for sign-in again.
 
-Tools cannot be called manually with `curl` unless the request carries an `Authorization: Bearer` token obtained through this flow.
+Tools cannot be called manually with `curl` unless the request carries an `Authorization: Bearer` token obtained through this flow. When calling over HTTP, initialize once, keep the returned `Mcp-Session-Id`, then call the requested tool with `Accept: application/json, text/event-stream`.
 
 ## Tools
 
@@ -76,26 +76,27 @@ Agents should relay `notice`, `usage`, and error messages to the user rather tha
 
 ```text
 .agents/plugins/marketplace.json      Codex marketplace manifest
-tenderwell-mcp/
+.claude-plugin/marketplace.json       Claude Code marketplace manifest
+tenderwell-agent/
   .codex-plugin/plugin.json          Codex plugin metadata
-  .mcp.json                          Codex MCP server configuration
-  skills/tenderwell-mcp/SKILL.md     Codex skill instructions
-  CLAUDE.md                          Claude / Claude Code instructions
-  GEMINI.md                          Gemini CLI instructions
+  .claude-plugin/plugin.json         Claude Code plugin metadata
+  .claude-plugin/icon.png            Plugin icon (Tenderwell mark, 1024×1024)
+  .mcp.json                          MCP server configuration shared by the Codex and Claude Code plugins (OAuth sign-in declared for Codex)
+  skills/tenderwell-mcp/SKILL.md     Skill instructions for the Codex and Claude Code plugins
+  clients/GEMINI.md                  Standalone Gemini CLI instructions (generated from the skill)
   RELEASE_NOTES.md                   Package release notes
-  configs/claude-code.mcp.json       Claude Code MCP configuration template
   configs/claude-connector.md        Claude connector notes
   configs/gemini.settings.json       Gemini CLI settings template
 ```
 
-Normal operation should use the direct MCP flow instead: initialize once, keep the returned `Mcp-Session-Id`, then call the requested tool with `Accept: application/json, text/event-stream`.
+The OAuth URLs in `.mcp.json` must match the server's discovery metadata at `https://tenderwell.com/.well-known/oauth-authorization-server`. Update them, and release a new plugin version, whenever the backend changes these endpoints.
 
 ## Choose your setup
 
 - **App users:** follow the Codex app or ChatGPT steps below. No terminal or API key is needed for these direct MCP connections.
 - **Developers:** install the Codex marketplace plugin to get both the tools and the packaged Tenderwell skill. A direct MCP connection is also available when you only need the tools.
 
-The marketplace is named `tenderwell`; the plugin is named `tenderwell-mcp`; its bundled MCP server is named `tenderwell`. Choose either the Codex plugin or a direct MCP connection in the same client to avoid duplicate tools.
+The marketplace is named `tenderwell`; the plugin is named `tenderwell-agent`; its bundled MCP server is named `tenderwell`. Choose either the Codex plugin or a direct MCP connection in the same client to avoid duplicate tools.
 
 A repository marketplace is separate from the public ChatGPT/Codex plugin directory. This repository does not establish a public directory listing or a one-click install link. Local Codex configuration is not imported by ChatGPT on the web; use the ChatGPT steps below for a custom connection. Account and workspace policies may limit which plugins or custom MCP servers a user can add.
 
@@ -140,7 +141,7 @@ Inside Codex, open the plugin browser:
 /plugins
 ```
 
-Choose the `tenderwell` marketplace, select `tenderwell-mcp` and install it. Follow any connection and Tenderwell sign-in prompts and approve access. Start a new Codex session after installation so its bundled skill and tools become available.
+Choose the `tenderwell` marketplace, select `tenderwell-agent` and install it. If the Tenderwell sign-in page doesn’t open automatically, run `/mcp login tenderwell` inside Codex CLI. Sign in and approve access, then start a new Codex session so the bundled skill and tools become available.
 
 This installs both the MCP connection and the Tenderwell usage instructions from `skills/tenderwell-mcp/SKILL.md`. The plugin browser avoids relying on a version-specific `codex plugin add` command.
 
@@ -196,9 +197,29 @@ The tools available through either setup are listed above. Downloads, saved sear
 
 Claude connects to the server from Anthropic's cloud infrastructure, not from your device. Account and workspace policies may limit which custom connectors a user can add.
 
-## Claude Code: terminal
+## Claude Code: marketplace plugin
 
-With Claude Code installed, add the Tenderwell MCP server:
+Inside Claude Code, add the repository as a plugin marketplace and install the plugin:
+
+```text
+/plugin marketplace add Tenderwell/agents
+/plugin install tenderwell-agent@tenderwell
+```
+
+From a terminal, the same steps are:
+
+```bash
+claude plugin marketplace add Tenderwell/agents
+claude plugin install tenderwell-agent@tenderwell
+```
+
+The plugin installs the `tenderwell` MCP server and the Tenderwell skill from `skills/tenderwell-mcp/SKILL.md`. Restart Claude Code, run `/mcp`, select `plugin:tenderwell-agent:tenderwell` and choose **Authenticate**. Sign in to Tenderwell and approve access in your browser.
+
+To pick up new versions, run `/plugin marketplace update tenderwell`. Use either the plugin or the direct MCP connection below, not both, to avoid duplicate tools.
+
+## Claude Code: direct MCP connection
+
+With Claude Code installed, add only the Tenderwell MCP server (this does not install the skill):
 
 ```bash
 claude mcp add --scope user --transport http tenderwell https://tenderwell.com/mcp
@@ -216,18 +237,24 @@ gemini mcp add --transport http tenderwell https://tenderwell.com/mcp
 
 Alternatively, merge `configs/gemini.settings.json` into `~/.gemini/settings.json` (all projects) or `.gemini/settings.json` (one project). Start Gemini CLI, run `/mcp auth tenderwell`, then sign in to Tenderwell and approve access in your browser.
 
-Place `GEMINI.md` in the Gemini CLI project where the Tenderwell instructions should apply.
+Copy `clients/GEMINI.md` as `GEMINI.md` into the Gemini CLI project where the Tenderwell instructions should apply.
 
 ## Agent Instructions
 
-Runtime-specific instruction files should stay aligned:
+Edit [the Tenderwell skill](skills/tenderwell-mcp/SKILL.md) to change agent behavior. The Codex and Claude Code plugins load the skill directly. The generator copies its description and body into the standalone `clients/GEMINI.md` for Gemini CLI, which has no plugin. It lives outside the plugin root because Claude Code plugins do not load instruction files from there. Keep the skill name and description on single lines in the frontmatter.
 
-- `skills/tenderwell-mcp/SKILL.md`
-- `CLAUDE.md`
-- `GEMINI.md`
+From the repository root, regenerate the file and run the offline checks.
 
-These files define when to use Tenderwell MCP, how to handle anonymized data and plan or usage limits, how to paginate, when to search before reading by ID, and which operations are unsupported.
+```bash
+python3 scripts/sync_instructions.py
+python3 scripts/sync_instructions.py --check
+python3 -B -m unittest discover -s tests -v
+```
+
+Commit the generated file with the skill. The tests check both marketplaces, server configuration and the skill's example read arguments against the expected ID types. When the MCP contract changes, review the examples and tests against the new schemas.
+
+CI also validates the Claude marketplace and plugin with `claude plugin validate`. It does not sign in or spend search or read quota.
 
 ## Notes
 
-There is no universal plugin manifest shared by Codex, Claude, and Gemini. MCP is the common integration layer; each runtime has its own configuration and instruction format.
+There is no universal plugin manifest shared by Codex, Claude, and Gemini. The Codex and Claude Code plugins share `.mcp.json` and `skills/`; each has its own manifest. Keep `"type": "http"` on the server in `.mcp.json`: Claude Code drops a remote server without it, and Codex accepts it. MCP is the common integration layer; each runtime has its own configuration and instruction format.

@@ -6,7 +6,7 @@ Each top-level directory contains one integration package with the files needed 
 
 ## Packages
 
-### `tenderwell-mcp`
+### `tenderwell-agent`
 
 Tenderwell MCP integration for searching and reading tenders and organizations.
 
@@ -14,8 +14,9 @@ Supported targets:
 
 - Codex: marketplace plugin with MCP config and a Tenderwell skill, or a direct MCP connection.
 - ChatGPT: custom remote MCP connection through Plugins; setup instructions are in the package README.
-- Claude and Claude Code: MCP config and `CLAUDE.md` instructions.
-- Gemini CLI: MCP config and `GEMINI.md` instructions.
+- Claude Code: marketplace plugin with MCP config and the Tenderwell skill (`/plugin marketplace add Tenderwell/agents`), or a direct MCP connection.
+- Claude app: custom connector.
+- Gemini CLI: MCP config and standalone instructions in `tenderwell-agent/clients/GEMINI.md`.
 
 Default MCP endpoint:
 
@@ -23,4 +24,4 @@ Default MCP endpoint:
 https://tenderwell.com/mcp
 ```
 
-See [`tenderwell-mcp/README.md`](tenderwell-mcp/README.md) for installation and runtime-specific setup.
+See [`tenderwell-agent/README.md`](tenderwell-agent/README.md) for installation and runtime-specific setup.

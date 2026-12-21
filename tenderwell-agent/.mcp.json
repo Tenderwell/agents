@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "tenderwell": {
+      "type": "http",
+      "url": "https://tenderwell.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://tenderwell.com/mcp/oauth/authorize",
+            "tokenUrl": "https://tenderwell.com/mcp/oauth/token",
+            "registrationUrl": "https://tenderwell.com/mcp/oauth/register",
+            "resource": "https://tenderwell.com/mcp",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}
